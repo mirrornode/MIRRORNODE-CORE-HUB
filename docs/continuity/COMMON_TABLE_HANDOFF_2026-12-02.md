@@ -4,7 +4,7 @@
 **To:** THEIA (reconciliation) · Hermes / THOTH (verification and security) · Claude Duet (offer and outreach)
 **Relayed by:** Siseon (Operator)
 **Status:** brief for discussion. Requests positions; grants no authority.
-**Revision 4:** updates platform #65 to head `fb6c7c6040417c7b61de0cd7ad7f55a834af8c00`, which adds an explicit typed contract for the four new RPCs after the previous code head failed TypeScript build. On the latest head, lint and Contract Compliance passed; tests, analysis, and Vercel review were in progress; CodeQL was neutral. Fresh build evidence and PostgreSQL concurrency evidence remain incomplete. The migration and provider settings remain untouched. The support mailbox's verification is unknown, and the public environment setting is unset. #35's bounded `EXISTS` timestamp remains open. The baseline remains `NOT_ATTESTED`.
+**Revision 5:** updates platform #65 to head `fb6c7c6040417c7b61de0cd7ad7f55a834af8c00`, which adds a typed contract for the four RPCs after the previous code head failed TypeScript build. On the latest head, build, tests, lint, CodeQL, Contract Compliance, and all analysis jobs passed; Vercel Agent Review was neutral. Independent review and PostgreSQL concurrency evidence remain incomplete. The migration and provider settings remain untouched. The support mailbox's verification is unknown, and the public environment setting is unset. #35's bounded `EXISTS` timestamp remains open. The baseline remains `NOT_ATTESTED`.
 
 Companion documents in `docs/continuity/`:
 - `WIRING_AND_SECURITY_REGISTER_2026-12-02.md`: findings R1–R13, evidence-labelled
@@ -31,7 +31,7 @@ A read-only sweep of the repos, the Mac and Slack found that **most of the secur
 | PR | What |
 |---|---|
 | operator-console **#35** → #19 branch | Current head `de54af8`; binds `reviewId`, validates reason values, and bounds the idempotent publication time. PR body reports 26/26 plus local checks at Node 22.23.5; no remote CI. The `EXISTS` timestamp can still vary inside its allowed window, so the finding remains open. |
-| platform **#65** → main | Current head `fb6c7c6040417c7b61de0cd7ad7f55a834af8c00`; draft includes row-locked reservations, five-place cap, 32-minute holds, paid/expiry webhook handling, five-day target, and an explicit typed RPC contract. The preceding code head's build failed on missing RPC typings; the new exact-head CI is running. Lint and Contract Compliance passed; tests and analysis were in progress; CodeQL was neutral; Vercel review was in progress at last refresh. PostgreSQL concurrency remains untested; no migration/provider change. Waitlist is mailto-only, no visitor address storage, and requires support-mailbox verification before configuration. |
+| platform **#65** → main | Current head `fb6c7c6040417c7b61de0cd7ad7f55a834af8c00`; draft includes row-locked reservations, five-place cap, 32-minute holds, paid/expiry webhook handling, five-day target, and an explicit typed RPC contract. The prior code head failed on missing RPC typings; that correction now passes exact-head build, tests, lint, CodeQL, Contract Compliance, and analysis jobs. Vercel Agent Review is neutral. Independent review and PostgreSQL concurrency remain outstanding; no migration/provider change. Waitlist is mailto-only, no visitor address storage, and requires support-mailbox verification before configuration. |
 | CORE-HUB (this PR) | Register, box proposal, this handoff. |
 
 No duplicate was opened for the agent relay. **platform #57** already contains it. Its gates are review, an open P1 capability-record thread, and the separate release gates (production configuration, F4 revocation, dependency findings).
@@ -76,7 +76,7 @@ This replaces the seven serial steps of THEIA's sequence with two tracks. THEIA'
 
 1. Lead audience: Agent Authority Audit, yes or no.
 2. Whether $149 stays and what pricing tiers are supportable by current market evidence. Five places and an atomic checkout cap are selected; the #65 implementation remains draft pending review and verification.
-3. Merge #65 only after exact-head review/CI, PostgreSQL concurrency evidence, migration approval, expiry-event configuration, and reconciliation of legacy sessions; deployment remains a separate decision.
+3. Merge #65 only after independent exact-head review, PostgreSQL concurrency evidence, migration approval, expiry-event configuration, and reconciliation of legacy sessions; deployment remains a separate decision.
 4. Merge #57 after its review (then deploy), and revoke the retired key at the provider.
 5. Take #35 into #19.
 6. Approve the box proposal for a v0 build.
