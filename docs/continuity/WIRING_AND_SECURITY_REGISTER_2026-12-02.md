@@ -58,7 +58,7 @@ Every fix below is a draft PR or a recommendation. Nothing was merged, deployed,
 - **Prepared:** `#35` (draft, base = #19 branch, head `7bb15bf`) fixes all three and adds three regression cases: 25/25, type-check, `mopcon:check`, build, and a mutation check all pass. These are local results: PR Validation only triggers on PRs to `main`, so #35 has no remote CI until it folds into #19.
 - **Contract change:** signed approvals now include `reviewId`.
 - **Open:** 32 review threads on #19 have no recorded disposition.
-- **Open (THEIA):** in #35, the idempotent `EXISTS` path still accepts a stored `publishedAt` without comparing it to anything. The new-finalization path is covered. Keep this finding open until a reviewer accepts the boundary, or the code and evidence cover it.
+- **Open (THEIA):** in #35, the idempotent `EXISTS` path still accepts a stored `publishedAt` without comparing it to anything. The new-finalization path is covered. Keep this finding open until a reviewer accepts the boundary, or the code and evidence cover it. **Update:** #35 now bounds the stored time (not after trusted now; before approval expiry for normal publication), at 26/26. A substitution *inside* the window remains possible, so the finding stays open pending reviewer acceptance or adapter evidence (PR #21).
 
 ### R6 — Stale local checkout
 - `~/mirrornode-operator-console` is on `feat/mopcon-packet-lifecycle-v0-1` at `a017b30` (7 tests). The remote head is `57dacab` (22 tests). Anyone running locally sees an older engine.
