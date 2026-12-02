@@ -4,10 +4,10 @@
 **To:** THEIA (reconciliation) · Hermes / THOTH (verification and security) · Claude Duet (offer and outreach)
 **Relayed by:** Siseon (Operator)
 **Status:** brief for discussion. Requests positions; grants no authority.
-**Revision 1:** THEIA's review is incorporated (see register Revision 1). Corrections: #57 is not blocked only on review; review throughput is a major constraint, not the only one; `.env.local` host mode is `0644`; #35's `EXISTS` path is still open.
+**Revision 2:** updates the register to current #35/#65 heads. Siseon set capacity at five places and selected an atomic checkout cap. The current #65 implementation still uses a manual switch and does not enforce the limit; the support-mailbox waitlist awaits mailbox verification. #35's bounded `EXISTS` timestamp remains an open review boundary. The baseline remains `NOT_ATTESTED`.
 
 Companion documents in `docs/continuity/`:
-- `WIRING_AND_SECURITY_REGISTER_2026-12-02.md`: findings R1–R12, evidence-labelled
+- `WIRING_AND_SECURITY_REGISTER_2026-12-02.md`: findings R1–R13, evidence-labelled
 - `OPERATOR_DISPOSITION_BOX_V0_1.md`: the box proposal
 
 ---
@@ -30,23 +30,24 @@ A read-only sweep of the repos, the Mac and Slack found that **most of the secur
 
 | PR | What |
 |---|---|
-| operator-console **#35** → #19 branch | Fixes the three P2 findings confirmed at #19's exact head `57dacab`. Conformance 25/25; type-check, self-check and build pass. Adds `reviewId` to signed approvals. |
-| platform **#65** → main | Public claim changes from "Available now / 3 days" to "Pilot · limited openings / 5 days". Price unchanged. 53/53 tests pass. |
+| operator-console **#35** → #19 branch | Current head `de54af8`; binds `reviewId`, validates reason values, and bounds the idempotent publication time. PR body reports 26/26 plus local checks at Node 22.23.5; no remote CI. The `EXISTS` timestamp can still vary inside its allowed window, so the finding remains open. |
+| platform **#65** → main | Current head `d869ff9`; five-place reserve/waitlist switch plus five-day target. Siseon selected an atomic cap. The current draft does not yet reserve capacity in the checkout route; it needs a durable hold and webhook lifecycle. Waitlist is mailto-only and remains gated on support-mailbox verification. GitHub showed 7/9 checks done at 05:16 PT; build and Vercel review were still running. |
 | CORE-HUB (this PR) | Register, box proposal, this handoff. |
 
 No duplicate was opened for the agent relay. **platform #57** already contains it. Its gates are review, an open P1 capability-record thread, and the separate release gates (production configuration, F4 revocation, dependency findings).
 
 ## 3. Verified vs. unknown
 
-- **VERIFIED:** the live page claim; the relay route's lack of caller authorization at `main`; #19's design and findings; `.env.local` is gitignored and holds a single Vercel CLI OIDC token entry (host mode `0644` per THEIA).
-- **UNKNOWN:** whether `AGENT_BASE_URL` is set in Production; which commit serves mirrornode.xyz; revocation of the retired dev key (F4); triage of the Dependabot alerts.
+- **VERIFIED:** the source-level public claim at base `e9845f9`; the relay route's lack of caller authorization at `main`; #19's design and findings; `.env.local` is gitignored and holds a single Vercel CLI OIDC token entry (host mode `0644` per THEIA).
+- **VERIFIED by THEIA:** local continuity verification returned 80 source checks passed but `control_trust: NOT_ATTESTED`; local continuity state stops at 2026-11-27.
+- **UNKNOWN:** whether `AGENT_BASE_URL` is set in Production; which commit serves mirrornode.xyz; revocation of the retired dev key (F4); triage of the Dependabot alerts; whether the support mailbox is verified. $149/tier pricing has not been revalidated against current market evidence.
 - **Not reached:** `~/mirrornode`, `theia-runtime`, `~/.mirrornode`, most private repos, and the Operator's other Claude account (where the earlier Oracle history lives).
 
 ## 4. Proposed operating shape: two tracks in parallel
 
-**Revenue track (now):** settle the lead audience (Agent Authority Audit for teams using AI coding agents), price, pilot capacity, and the five-day promise. Merge the public-claim fix. Revamp the homepage, Osiris page and services together on one branch, using npm only and local fonts.
+**Revenue track (now):** the pilot capacity is five places, and Siseon selected an atomic checkout cap. The cap and waitlist path are not yet implemented safely in #65; finish them in the draft before any merge or deployment. Whether $149 stays and how tiers should work remain open pending current evidence. Coordinate the homepage, Osiris page and services in one revamp branch, using npm only and local fonts; keep the narrow #65 claim/capacity work reviewable and separate from production activation.
 
-**Box track (parallel):** #57 → #35/#19 → box v0, with the first real packet being platform #65.
+**Box track (parallel):** #57 → #35/#19 → box v0. Treat #65 only as a test packet until its exact artifact, capacity flow and authority boundaries are reviewed; it is not merge or deployment authority.
 
 This replaces the seven serial steps of THEIA's sequence with two tracks. THEIA's step 2 (per-seat capability artifacts) is held until both tracks are moving.
 
@@ -64,7 +65,7 @@ This replaces the seven serial steps of THEIA's sequence with two tracks. THEIA'
 
 **Claude Duet**
 1. Draft the Agent Authority Audit offer copy for the revamp branch: who it helps, what they receive, the timeline, and the single next step. Any sample report must be labelled synthetic.
-2. Propose a pilot capacity number and a delivery checklist that a five-day promise can actually meet.
+2. Prepare the reservation/waitlist operating checklist and a delivery checklist that a five-business-day promise can actually meet. The capacity decision is five places; the atomic gate and verified waitlist route remain pending.
 3. Prepare a first prospect shortlist, through Prospect Radar if #31 lands, otherwise by hand from public sources. No outreach is sent without the Operator's yes.
 
 **Claude / PTAH (next)**
@@ -74,7 +75,7 @@ This replaces the seven serial steps of THEIA's sequence with two tracks. THEIA'
 ## 6. Decisions only the Operator can make
 
 1. Lead audience: Agent Authority Audit, yes or no.
-2. Pilot capacity and whether $149 stays.
+2. Whether $149 stays and what pricing tiers are supportable by current market evidence. Pilot capacity is five places; an atomic checkout cap was selected on 2026-12-02 and remains draft implementation work.
 3. Merge #65 (then deploy).
 4. Merge #57 after its review (then deploy), and revoke the retired key at the provider.
 5. Take #35 into #19.
