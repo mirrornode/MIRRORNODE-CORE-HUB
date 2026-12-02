@@ -6,7 +6,7 @@
 
 Every fix below is a draft PR or a recommendation. Nothing was merged, deployed, revoked, or reconfigured.
 
-**Revision 2 (2026-12-02, after Siseon's capacity disposition and exact-head reconciliation):** updates R1 and R5 to current draft heads, records the five-place decision, and distinguishes draft code from an enforced capacity gate. R13 is verified as a local verifier result, while the baseline remains unattested.
+**Revision 3 (2026-12-02, after Siseon's atomic-cap and waitlist dispositions):** updates R1 to platform #65 head 5603ca0d432e852dedb5106e3691ea259c8ef516. The atomic-capacity implementation is present in the draft; CI and database-concurrency evidence are incomplete. R13 remains a local verifier result, while the baseline remains unattested.
 
 ---
 
@@ -14,7 +14,7 @@ Every fix below is a draft PR or a recommendation. Nothing was merged, deployed,
 
 | ID | Item | State | Prepared fix | Needs |
 |---|---|---|---|---|
-| R1 | Public availability claim and five-place pilot capacity | VERIFIED at draft head; atomic enforcement incomplete | platform **#65** (draft) | Complete cap and waitlist path; independent review; separate merge/deploy decision |
+| R1 | Public availability claim and five-place pilot capacity | VERIFIED at draft head; atomic code added but not activated | platform **#65** (draft) | Exact-head review/CI; PostgreSQL concurrency check; mailbox verification; migration, Stripe, and legacy-session gates; separate merge/deploy decision |
 | R2 | Public `/api/agent` relay and event route lack caller authorization | VERIFIED (code at `main`) | platform **#57** (existing, open since Oct) | Review, open P1 capability-record thread, release gates (R3, R4, production config), then Operator merge |
 | R3 | Retired development key: provider-side revocation (F4) | UNKNOWN | none (provider action) | Operator revokes at provider; THOTH records disposition |
 | R4 | Dependency vulnerabilities on platform default branch | REPORTED | none yet | Separate reviewed remediation slice |
@@ -33,13 +33,14 @@ Every fix below is a draft PR or a recommendation. Nothing was merged, deployed,
 ## Detail
 
 ### R1 — Public offer and five-place pilot capacity
-- **Base-source claim:** the main branch at base `e9845f9` shows Osiris Audit v1 as “Available now,” with a three-business-day target. Gate B (controlled purchase and fulfillment rehearsal) remains unconfirmed; the five-business-day promise is the prepared commercial target.
-- **Operator disposition (2026-12-02):** five pilot places; use an atomic checkout cap. Use the support-mailbox route for the waitlist only after that mailbox is verified. This selects a design direction; it does not authorize production changes.
-- **Current draft:** platform **#65**, head `d869ff9f5907e5388e0dc45f072b12e329c29586`, open/draft, base `e9845f9`. Price remains displayed as $149; current pricing/tier research and the decision whether $149 stays are still open.
-- **Verified implementation gap at this head:** `lib/osiris-audit/pilot.ts` has a source-configured count of five and a `reserving | waitlist` switch, but `app/api/checkout/route.ts` creates a Stripe session without atomically claiming or checking a slot. The page's claim that checkout “reserves one” is not yet true. The current code depends on a manual switch after the fifth sale and cannot prevent overlapping or additional checkout sessions. Waitlist mode is a `mailto` link, with an empty default address; it is not a recorded queue. The UI fails closed when that address is empty.
-- **Required draft work:** durable transactional reservation of one of five places, a bounded unpaid hold tied to Stripe session expiry, idempotent completion/release handling in the signed webhook, and a waitlist handoff gated on mailbox verification. Do not run the migration or deploy it under this draft.
-- **Checks:** the PR body reports 57/57 local tests plus lint, type-check and build on Node 22.23.5; these results were not independently rerun here, and the repo declares Node 20.x. At 2026-12-02 05:16 PT, GitHub showed 7/9 check-runs successful; `ci/build` and `Vercel Agent Review` were still in progress. No merge or deployment occurred.
-
+- **Base-source claim:** main at base `e9845f9` showed Osiris Audit v1 as “Available now,” with a three-business-day target. Gate B (controlled purchase and fulfillment rehearsal) remains unconfirmed; the five-business-day promise is the prepared commercial target.
+- **Operator dispositions (2026-12-02):** five pilot places; use an atomic checkout cap. For a full-cap waitlist, use a verified support mailbox and do not store visitor addresses on the site. The mailbox's verification remains **UNKNOWN**; the public environment setting is unset.
+- **Current draft:** platform **#65**, head `5603ca0d432e852dedb5106e3691ea259c8ef516`, open/draft, base `e9845f929de471753f0fca1eb161bea0f53d5e12`.
+- **Verified source changes at this draft head:** a proposed Supabase ledger and row-locking reservation RPC count held and paid rows before inserting a hold; checkout creates a 32-minute Stripe session only after a reservation; signed payment completion marks a slot paid; signed session expiry releases an unpaid hold. Full capacity returns HTTP 409 before creating a Stripe session. The display now says five places total and no longer depends on a manual client-side switch. A mailto waitlist action is available only when a valid support address is configured; the site does not collect the visitor's address.
+- **Open review evidence:** three automated inline findings on the prior `d869ff9` head identified the manual switch and direct API checkout gap. The new server-side reservation path addresses that gap in source; the prior review threads remain open for exact-head re-review.
+- **Checks at refreshed exact-head status:** `ci/lint`, CodeQL, Contract Compliance, and all three CodeQL analysis jobs passed. `ci/test` and Vercel Agent Review were still in progress. No local test/build was run on this new head. Earlier-head checks do not validate this implementation.
+- **Unverified implementation boundary:** the migration has not run on PostgreSQL and concurrent database behavior has not been tested. The repository's platform CI has no PostgreSQL service. Production Stripe event configuration, production environment, pre-cap Checkout Sessions, and mailbox verification were not changed or inspected.
+- **Remaining gates:** exact-head review and passing CI; disposable-PostgreSQL concurrency test; explicit Operator approval before applying the migration or changing production; subscribe the Stripe endpoint to `checkout.session.expired`; reconcile old sessions without reservation metadata; verify the support mailbox before configuring it; decide whether refunded paid places remain counted and whether a separately reviewed rate limit/bot control is needed. Pricing/tier evidence is still unrefreshed; $149 remains displayed without a new pricing decision. No merge or deployment occurred.
 ### R2 — Unauthenticated agent relay
 - **Observed at `main` (`e9845f9`):** `app/api/agent/route.ts` forwards any validated `{agent, prompt}` body to `AGENT_BASE_URL/agent` with no caller authentication.
 - **Exposure:** depends on whether `AGENT_BASE_URL` is set in Production. **UNKNOWN**: listing project env vars returned 403 for the Vercel connector.
