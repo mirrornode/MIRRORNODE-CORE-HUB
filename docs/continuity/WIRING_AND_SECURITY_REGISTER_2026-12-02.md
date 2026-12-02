@@ -32,7 +32,7 @@ Every fix below is a draft PR or a recommendation. Nothing was merged, deployed,
 ### R1 — Public claim exceeds fulfillment state
 - **Observed:** mirrornode.xyz shows Osiris Audit v1 under "Available now", `$149 · one-time`, target delivery three business days.
 - **Conflict:** Gate B (controlled live purchase and fulfillment rehearsal) is not confirmed passed. Internal commercial preparation set five business days.
-- **Prepared:** `mirrornode/mirrornode-platform#65` changes the label to "Pilot · limited openings" and the delivery time to five business days in all four places (hero, lane card, offer page, intake success). Price and payment logic are unchanged. Local: 53/53 tests and a build pass (Node 22; CI Node 20 owed).
+- **Prepared:** `mirrornode/mirrornode-platform#65` changes the label to "Pilot · limited openings" and the delivery time to five business days in all four places (hero, lane card, offer page, intake success). Price and payment logic are unchanged. Local: 53/53 tests and a build pass. Remote CI (build, test, lint, CodeQL, contract compliance; 9 checks) passed at the PR head.
 
 ### R2 — Unauthenticated agent relay
 - **Observed at `main` (`e9845f9`):** `app/api/agent/route.ts` forwards any validated `{agent, prompt}` body to `AGENT_BASE_URL/agent` with no caller authentication.
@@ -51,7 +51,7 @@ Every fix below is a draft PR or a recommendation. Nothing was merged, deployed,
 ### R5 — Packet Lifecycle v0.1 (`mirrornode-operator-console#19`)
 - **Exact head reviewed:** `57dacab0575cc14e7d44a9e22d23d2e7d04a621c`. Remote CI `validate` passed. 22/22 conformance cases pass locally.
 - **Confirmed findings at that head:** (1) `review.id` not bound into the signed approval; (2) durable `publishedAt` not bound to finalization time; (3) receipt `reason` kept as a mutable reference.
-- **Prepared:** `#35` (draft, base = #19 branch, head `7bb15bf`) fixes all three and adds three regression cases: 25/25, type-check, `mopcon:check`, build, and a mutation check all pass.
+- **Prepared:** `#35` (draft, base = #19 branch, head `7bb15bf`) fixes all three and adds three regression cases: 25/25, type-check, `mopcon:check`, build, and a mutation check all pass. These are local results: PR Validation only triggers on PRs to `main`, so #35 has no remote CI until it folds into #19.
 - **Contract change:** signed approvals now include `reviewId`.
 - **Open:** 32 review threads on #19 have no recorded disposition.
 
