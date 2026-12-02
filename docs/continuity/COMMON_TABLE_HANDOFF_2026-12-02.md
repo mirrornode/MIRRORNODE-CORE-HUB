@@ -4,7 +4,7 @@
 **To:** THEIA (reconciliation) · Hermes / THOTH (verification and security) · Claude Duet (offer and outreach)
 **Relayed by:** Siseon (Operator)
 **Status:** brief for discussion. Requests positions; grants no authority.
-**Revision 3:** updates the register to platform #65 head `5603ca0d432e852dedb5106e3691ea259c8ef516`. The draft now contains the database-backed five-place cap, 32-minute Stripe holds, and signed expiry release path. CI and PostgreSQL concurrency evidence are incomplete; the migration and provider settings remain untouched. The support mailbox's verification is unknown, and the public environment setting is unset. #35's bounded `EXISTS` timestamp remains open. The baseline remains `NOT_ATTESTED`.
+**Revision 4:** updates platform #65 to head `fb6c7c6040417c7b61de0cd7ad7f55a834af8c00`, which adds an explicit typed contract for the four new RPCs after the previous code head failed TypeScript build. On the latest head, lint and Contract Compliance passed; tests, analysis, and Vercel review were in progress; CodeQL was neutral. Fresh build evidence and PostgreSQL concurrency evidence remain incomplete. The migration and provider settings remain untouched. The support mailbox's verification is unknown, and the public environment setting is unset. #35's bounded `EXISTS` timestamp remains open. The baseline remains `NOT_ATTESTED`.
 
 Companion documents in `docs/continuity/`:
 - `WIRING_AND_SECURITY_REGISTER_2026-12-02.md`: findings R1–R13, evidence-labelled
@@ -31,7 +31,7 @@ A read-only sweep of the repos, the Mac and Slack found that **most of the secur
 | PR | What |
 |---|---|
 | operator-console **#35** → #19 branch | Current head `de54af8`; binds `reviewId`, validates reason values, and bounds the idempotent publication time. PR body reports 26/26 plus local checks at Node 22.23.5; no remote CI. The `EXISTS` timestamp can still vary inside its allowed window, so the finding remains open. |
-| platform **#65** → main | Current head `5603ca0d432e852dedb5106e3691ea259c8ef516`; draft includes row-locked reservations, five-place cap, 32-minute holds, paid/expiry webhook handling, and five-day target. CI: lint, CodeQL, contract compliance, and analysis jobs passed; ci/test and Vercel review were in progress at the last refresh. PostgreSQL concurrency remains untested; no migration/provider change. Waitlist is mailto-only, no visitor address storage, and requires support-mailbox verification before configuration. |
+| platform **#65** → main | Current head `fb6c7c6040417c7b61de0cd7ad7f55a834af8c00`; draft includes row-locked reservations, five-place cap, 32-minute holds, paid/expiry webhook handling, five-day target, and an explicit typed RPC contract. The preceding code head's build failed on missing RPC typings; the new exact-head CI is running. Lint and Contract Compliance passed; tests and analysis were in progress; CodeQL was neutral; Vercel review was in progress at last refresh. PostgreSQL concurrency remains untested; no migration/provider change. Waitlist is mailto-only, no visitor address storage, and requires support-mailbox verification before configuration. |
 | CORE-HUB (this PR) | Register, box proposal, this handoff. |
 
 No duplicate was opened for the agent relay. **platform #57** already contains it. Its gates are review, an open P1 capability-record thread, and the separate release gates (production configuration, F4 revocation, dependency findings).
