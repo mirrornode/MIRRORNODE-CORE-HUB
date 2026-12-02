@@ -6,7 +6,7 @@
 
 Every fix below is a draft PR or a recommendation. Nothing was merged, deployed, revoked, or reconfigured.
 
-**Revision 1 (2026-12-02, after THEIA review):** corrected R2, R5, R7, R8 and R12; added R13. THEIA's corrections are accepted except where noted.
+**Revision 2 (2026-12-02, after Siseon's capacity disposition and exact-head reconciliation):** updates R1 and R5 to current draft heads, records the five-place decision, and distinguishes draft code from an enforced capacity gate. R13 is verified as a local verifier result, while the baseline remains unattested.
 
 ---
 
@@ -14,7 +14,7 @@ Every fix below is a draft PR or a recommendation. Nothing was merged, deployed,
 
 | ID | Item | State | Prepared fix | Needs |
 |---|---|---|---|---|
-| R1 | Public "Available now" + 3-day claim exceeds fulfillment state | VERIFIED | platform **#65** (draft) | Operator merge/deploy decision |
+| R1 | Public availability claim and five-place pilot capacity | VERIFIED at draft head; atomic enforcement incomplete | platform **#65** (draft) | Complete cap and waitlist path; independent review; separate merge/deploy decision |
 | R2 | Public `/api/agent` relay and event route lack caller authorization | VERIFIED (code at `main`) | platform **#57** (existing, open since Oct) | Review, open P1 capability-record thread, release gates (R3, R4, production config), then Operator merge |
 | R3 | Retired development key: provider-side revocation (F4) | UNKNOWN | none (provider action) | Operator revokes at provider; THOTH records disposition |
 | R4 | Dependency vulnerabilities on platform default branch | REPORTED | none yet | Separate reviewed remediation slice |
@@ -32,10 +32,13 @@ Every fix below is a draft PR or a recommendation. Nothing was merged, deployed,
 
 ## Detail
 
-### R1 — Public claim exceeds fulfillment state
-- **Observed:** mirrornode.xyz shows Osiris Audit v1 under "Available now", `$149 · one-time`, target delivery three business days.
-- **Conflict:** Gate B (controlled live purchase and fulfillment rehearsal) is not confirmed passed. Internal commercial preparation set five business days.
-- **Prepared:** `mirrornode/mirrornode-platform#65` changes the label to "Pilot · limited openings" and the delivery time to five business days in all four places (hero, lane card, offer page, intake success). Price and payment logic are unchanged. Local: 53/53 tests and a build pass. Remote CI (build, test, lint, CodeQL, contract compliance; 9 checks) passed at the PR head.
+### R1 — Public offer and five-place pilot capacity
+- **Base-source claim:** the main branch at base `e9845f9` shows Osiris Audit v1 as “Available now,” with a three-business-day target. Gate B (controlled purchase and fulfillment rehearsal) remains unconfirmed; the five-business-day promise is the prepared commercial target.
+- **Operator disposition (2026-12-02):** five pilot places; use an atomic checkout cap. Use the support-mailbox route for the waitlist only after that mailbox is verified. This selects a design direction; it does not authorize production changes.
+- **Current draft:** platform **#65**, head `d869ff9f5907e5388e0dc45f072b12e329c29586`, open/draft, base `e9845f9`. Price remains displayed as $149; current pricing/tier research and the decision whether $149 stays are still open.
+- **Verified implementation gap at this head:** `lib/osiris-audit/pilot.ts` has a source-configured count of five and a `reserving | waitlist` switch, but `app/api/checkout/route.ts` creates a Stripe session without atomically claiming or checking a slot. The page's claim that checkout “reserves one” is not yet true. The current code depends on a manual switch after the fifth sale and cannot prevent overlapping or additional checkout sessions. Waitlist mode is a `mailto` link, with an empty default address; it is not a recorded queue. The UI fails closed when that address is empty.
+- **Required draft work:** durable transactional reservation of one of five places, a bounded unpaid hold tied to Stripe session expiry, idempotent completion/release handling in the signed webhook, and a waitlist handoff gated on mailbox verification. Do not run the migration or deploy it under this draft.
+- **Checks:** the PR body reports 57/57 local tests plus lint, type-check and build on Node 22.23.5; these results were not independently rerun here, and the repo declares Node 20.x. At 2026-12-02 05:16 PT, GitHub showed 7/9 check-runs successful; `ci/build` and `Vercel Agent Review` were still in progress. No merge or deployment occurred.
 
 ### R2 — Unauthenticated agent relay
 - **Observed at `main` (`e9845f9`):** `app/api/agent/route.ts` forwards any validated `{agent, prompt}` body to `AGENT_BASE_URL/agent` with no caller authentication.
@@ -53,12 +56,12 @@ Every fix below is a draft PR or a recommendation. Nothing was merged, deployed,
 - **Recommendation:** one separate, reviewed remediation slice, so it can't silently alter authority-boundary PRs.
 
 ### R5 — Packet Lifecycle v0.1 (`mirrornode-operator-console#19`)
-- **Exact head reviewed:** `57dacab0575cc14e7d44a9e22d23d2e7d04a621c`. Remote CI `validate` passed. 22/22 conformance cases pass locally.
-- **Confirmed findings at that head:** (1) `review.id` not bound into the signed approval; (2) durable `publishedAt` not bound to finalization time; (3) receipt `reason` kept as a mutable reference.
-- **Prepared:** `#35` (draft, base = #19 branch, head `7bb15bf`) fixes all three and adds three regression cases: 25/25, type-check, `mopcon:check`, build, and a mutation check all pass. These are local results: PR Validation only triggers on PRs to `main`, so #35 has no remote CI until it folds into #19.
-- **Contract change:** signed approvals now include `reviewId`.
-- **Open:** 32 review threads on #19 have no recorded disposition.
-- **Open (THEIA):** in #35, the idempotent `EXISTS` path still accepts a stored `publishedAt` without comparing it to anything. The new-finalization path is covered. Keep this finding open until a reviewer accepts the boundary, or the code and evidence cover it. **Update:** #35 now bounds the stored time (not after trusted now; before approval expiry for normal publication), at 26/26. A substitution *inside* the window remains possible, so the finding stays open pending reviewer acceptance or adapter evidence (PR #21).
+- **Exact #19 head reviewed:** `57dacab0575cc14e7d44a9e22d23d2e7d04a621c`. Its PR description still lists an older head; use the live head field. Remote validation passed at this head.
+- **Confirmed findings at that head:** (1) `review.id` was not bound into signed approval; (2) durable `publishedAt` was not bound to finalization time; (3) receipt `reason` retained a caller-mutable value.
+- **Prepared #35:** open/draft on the #19 branch at `de54af8490e1aae095aedd63a20875dc9b9d9af7`. It binds `reviewId`, validates reason values, binds publication time on fresh finalization, and bounds the timestamp on the idempotent `EXISTS` path.
+- **Residual boundary:** on `EXISTS`, an adapter can still substitute another publication time inside the allowed window. The PR keeps this open pending reviewer acceptance or durable-adapter evidence (provider work in #21).
+- **Validation:** #35's PR body reports 26/26 conformance cases, mutation check, type-check, MOPCON self-check, build and clean diff at Node 22.23.5. These are local claims, not independently rerun here. There are no remote CI runs for this head; its workflow is configured for PRs to `main`.
+- **Review state:** #19 has 32 review threads total, including three current unresolved findings at the reviewed head. #35 is not an approval of #19; separate independent review and Operator decisions remain required.
 
 ### R6 — Stale local checkout
 - `~/mirrornode-operator-console` is on `feat/mopcon-packet-lifecycle-v0-1` at `a017b30` (7 tests). The remote head is `57dacab` (22 tests). Anyone running locally sees an older engine.
@@ -85,9 +88,10 @@ Every fix below is a draft PR or a recommendation. Nothing was merged, deployed,
 - **THEIA position (accepted):** keep the two distinct and linked. #28 records a semantic decision bound to case, decision and policy; its receipts are local JSON, **not** cryptographic signatures. #28 also has an open P1 thread asking that callers be authenticated before Operator authority is recorded. #19 is the separate signed release-approval path, and it does not by itself authorize a merge or deploy.
 - Settle #28/#19 trust and adapter boundaries before any box implementation.
 
-### R13 — Continuity baseline (REPORTED by THEIA)
-- The continuity verifier reports 80 source checks passing, but `control_trust` is `NOT_ATTESTED`, and the local continuity state stops at Nov 27.
-- Reconcile the continuity register to current PR heads before treating this register as a baseline.
+### R13 — Continuity baseline (VERIFIED local verifier result; baseline still unattested)
+- THEIA ran the local continuity verifier: 80 source checks passed; `control_trust` returned `NOT_ATTESTED`.
+- The local `STATE.json` and journal stop at 2026-11-27. The verifier result is not live-control attestation and does not affirm a current system baseline.
+- This revision aligns draft register observations with current PR heads. It does not update the local `STATE.json`, establish a new control manifest, or promote this working register to canon.
 
 ---
 
