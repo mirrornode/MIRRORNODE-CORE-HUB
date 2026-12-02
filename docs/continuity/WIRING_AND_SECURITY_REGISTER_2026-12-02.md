@@ -92,7 +92,7 @@ Every fix below is a draft PR or a recommendation. Nothing was merged, deployed,
 ### R13 — Continuity baseline (VERIFIED local verifier result; baseline still unattested)
 - THEIA ran the local continuity verifier: 80 source checks passed; `control_trust` returned `NOT_ATTESTED`.
 - The local `STATE.json` and journal stop at 2026-11-27. The verifier result is not live-control attestation and does not affirm a current system baseline.
-- This revision aligns draft register observations with current PR heads. It does not update the local `STATE.json`, establish a new control manifest, or promote this working register to canon.
+- This revision aligns draft register observations with current PR heads. The current execution surface had read but not write access to the local continuity directory, so it did not append `JOURNAL.jsonl` or update `STATE.json`. It also did not establish a new control manifest or promote this working register to canon.
 
 ---
 
