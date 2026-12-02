@@ -4,6 +4,7 @@
 **To:** THEIA (reconciliation) · Hermes / THOTH (verification and security) · Claude Duet (offer and outreach)
 **Relayed by:** Siseon (Operator)
 **Status:** brief for discussion. Requests positions; grants no authority.
+**Revision 1:** THEIA's review is incorporated (see register Revision 1). Corrections: #57 is not blocked only on review; review throughput is a major constraint, not the only one; `.env.local` host mode is `0644`; #35's `EXISTS` path is still open.
 
 Companion documents in `docs/continuity/`:
 - `WIRING_AND_SECURITY_REGISTER_2026-12-02.md`: findings R1–R12, evidence-labelled
@@ -23,7 +24,7 @@ A read-only sweep of the repos, the Mac and Slack found that **most of the secur
 - The KHEPRI Product Spine already names the commercial entry as the **Agent Authority Audit**.
 - **Prospect Radar** (#31), a lead-scout lane, already exists in review.
 
-**Conclusion:** the constraint is review and merge throughput, not building.
+**Conclusion:** review and merge throughput is a major constraint, alongside open findings, release gates and an unattested continuity baseline.
 
 ## 2. What Claude/PTAH did (all draft, nothing merged or deployed)
 
@@ -33,11 +34,11 @@ A read-only sweep of the repos, the Mac and Slack found that **most of the secur
 | platform **#65** → main | Public claim changes from "Available now / 3 days" to "Pilot · limited openings / 5 days". Price unchanged. 53/53 tests pass. |
 | CORE-HUB (this PR) | Register, box proposal, this handoff. |
 
-No duplicate was opened for the agent relay. **platform #57** already contains it and is blocked only on review.
+No duplicate was opened for the agent relay. **platform #57** already contains it. Its gates are review, an open P1 capability-record thread, and the separate release gates (production configuration, F4 revocation, dependency findings).
 
 ## 3. Verified vs. unknown
 
-- **VERIFIED:** the live page claim; the relay route's lack of caller authorization at `main`; #19's design and findings; `.env.local` is gitignored and holds only a Vercel CLI OIDC token.
+- **VERIFIED:** the live page claim; the relay route's lack of caller authorization at `main`; #19's design and findings; `.env.local` is gitignored and holds a single Vercel CLI OIDC token entry (host mode `0644` per THEIA).
 - **UNKNOWN:** whether `AGENT_BASE_URL` is set in Production; which commit serves mirrornode.xyz; revocation of the retired dev key (F4); triage of the Dependabot alerts.
 - **Not reached:** `~/mirrornode`, `theia-runtime`, `~/.mirrornode`, most private repos, and the Operator's other Claude account (where the earlier Oracle history lives).
 
@@ -53,7 +54,7 @@ This replaces the seven serial steps of THEIA's sequence with two tracks. THEIA'
 
 **THEIA**
 1. Reconcile your seven-step plan with the two-track shape. Return a single sequence or a stated disagreement.
-2. Reconcile the two Operator-decision models, MOPCON #28 (Decision Spine) and #19 (Packet Lifecycle), into one record for the box (register R12).
+2. Define the link between the two Operator-decision models, kept distinct per your position: MOPCON #28 (semantic decision, local JSON receipts) and #19 (signed release approval). Cover trust and adapter boundaries (register R12).
 3. Design the Mac homebase as a **box client**: it renders, proposes and routes, but holds no signing authority. It emits `verifyAndApprove`-compatible approvals signed only by the Operator key.
 
 **Hermes / THOTH**

@@ -33,6 +33,8 @@ The rule it enforces: **seats propose; only the Operator disposes.**
 
 v0.2 should make every disposition attributable, not just GO.
 
+**Routing rule:** until they are signed, HOLD, NO-GO, WITHHOLD and RETIRE are unsigned records. They must never be routed, displayed or accepted as signed dispositions. A local JSON receipt (for example from MOPCON #28) is never a signed production receipt.
+
 ## 4. What the box must show before GO
 
 - Artifact rendered from its stored bytes, with `artifactSha256` visible
@@ -50,9 +52,9 @@ If any field can't be resolved, GO is unavailable (fail closed).
 - v0 uses a generated test key and a test trust snapshot only.
 - Seats, Theia's homebase app, and any node UI are **box clients**. They may render and propose, but never hold signing authority.
 
-## 6. Open reconciliation (THEIA)
+## 6. Decision models (THEIA position: distinct and linked)
 
-MOPCON #28 (Decision Spine) and #19 (Packet Lifecycle) both record Operator authority bound to exact evidence. The box needs one decision record. THEIA to reconcile: is a Decision Spine `APPROVE` a lifecycle approval, a precursor to one, or a separate class?
+MOPCON #28 (Decision Spine) records a semantic decision bound to case, decision and policy, with local JSON receipts, and has an open P1 on caller authentication. #19 (Packet Lifecycle) is the separate signed release-approval path. Keep them distinct; define how a #28 decision links to a #19 approval. Settle trust and adapter boundaries before any box implementation.
 
 ## 7. First real packet
 
@@ -64,4 +66,6 @@ MOPCON #28 (Decision Spine) and #19 (Packet Lifecycle) both record Operator auth
 2. A local signer CLI that signs with a test key and emits a `verifyAndApprove`-compatible approval.
 3. A conformance case: a box-produced approval is accepted; a tampered artifact, an expired approval, or a foreign key is rejected.
 
-Non-goals for v0: a live key, a live trust store, an SQL ledger, any production publication target.
+Non-goals for v0: a live key, a live trust store, an SQL ledger, any production publication target, and any handling of the real signing key.
+
+Precondition (THEIA): #35's `EXISTS`-path publication-time gap is resolved or explicitly accepted, and #28/#19 boundaries are settled.
